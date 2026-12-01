@@ -1,8 +1,14 @@
 <?php
 
-use Illuminate\Foundation\Inspiring;
+use App\Models\User;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Str;
 
-Artisan::command('inspire', function () {
-    $this->comment(Inspiring::quote());
-})->purpose('Display an inspiring quote');
+Artisan::command('user:token {email}', function (string $email) {
+    $user = User::firstOrCreate(['email' => $email], [
+        'name' => Str::before($email, '@'),
+        'password' => Str::password(),
+    ]);
+
+    $this->line($user->createToken('api')->plainTextToken);
+})->purpose('Create a user if missing and issue a Sanctum API token');
